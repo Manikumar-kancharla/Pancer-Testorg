@@ -1,0 +1,788 @@
+<apex:page standardController="Quote" extensions="QuoteTemplateController" renderAs="pdf" showQuickActionVfHeader="false" showHeader="false" applyBodyTag="false" cache="false">
+        <head>
+        <style>
+.detailed-desc img,
+.detailed-desc img[width],
+.detailed-desc img[height],
+.detailed-desc img[style] {
+    width: 120px !important;
+    height: auto !important;
+    max-width: 120px !important;
+    max-height: 120px !important;
+}
+
+
+        @page {
+        <!--width: 1200px;-->
+            margin-top: 140px;
+            margin-bottom: 50px;
+            margin-left: 50px;
+            margin-right: 50px;
+            size: A4 portrait;
+        @bottom-left {
+            content: element(footer);
+        }
+        @top-left {
+            content: element(header);
+        }
+        }
+        body {
+        <!--font-family: sans-serif;-->
+            font-family: Arial Unicode MS;
+            font-size: 11px;
+        }
+        
+        td, th {vertical-align:top;}
+        
+        #products {
+            font-family: Arial Unicode MS;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        
+        #products td, #products th {
+            border: 1px solid #ddd;
+            padding: 5px;
+            max-width: 300px;
+        }
+        
+        #products th {
+            font-weight: bold !important;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            text-align: center;
+            font-family: sans-serif;
+        }
+        .header {
+        position: running(header);
+        background-repeat: no-repeat;
+        <!--width: 828px;-->
+            height: 100px;
+            padding-bottom: 70px;
+            padding-left: 10px;
+        }
+        .footer {
+            position: running(footer);
+            position: fixed;
+            background-repeat: no-repeat;
+            right: 0;
+            bottom: 0px;
+        }
+        .label {
+        <!--font-weight: bold;-->
+            padding: 1px;
+            width: 260px;
+            align: left;
+        }
+        .valuecol1{
+            width: 1200px;
+        }
+        .valuecol2{
+            width: 800px;
+        }
+        
+        tr, table{
+            width: 100%;
+            border-spacing: 0px !important;
+        }
+        
+        
+        .pagenumber:before {
+        content: counter(page);
+        }
+        
+        .pagecount:before {
+        content: counter(pages);
+        }
+        #products td {
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    max-width: 250px !important;
+}
+.desc, .detailed-desc, .desc div, .detailed-desc div {
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+}
+#products td:nth-child(2) {
+    width: 250px !important;
+    max-width: 250px !important;
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+#products td:nth-child(2) {
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    line-height: 14px !important;
+    vertical-align: top !important;
+    display: table-cell !important;
+}
+
+        </style>
+        </head>
+        <body>
+        
+        <div class="header">
+            <!--https://pansar--dev--c.visualforce.com/apex/StandardQuoteTemplate?id=0Q01s0000004vuWCAQ-->
+        
+            <table >
+                <tr>
+                    <td style="width:460px"><img style="padding-top: 10px;" align="left" src='{!$Resource.Pansar_Logo}'/></td>
+                    <td style="width:400px; padding-top: 30px;"><span style="font-family:sans-serif;color:#302D2D:font-weight: bold !important;"><b>Pansar Company Sdn Bhd 196501000061 (50977M)</b></span><br/></td>
+                </tr>
+                <tr>
+                    <td style="width:460px"><apex:outputText style="white-space:pre-wrap;" escape="false" value="{!Quote.Opportunity.Branch_Address_Info__c}"></apex:outputText></td>
+                    <td style="width:400px"><apex:outputText style="white-space:pre-wrap;" escape="false" value="{!Quote.Opportunity.Additional_Branch_Info__c}"></apex:outputText></td>
+                </tr>
+            </table>
+        
+        </div>
+        
+        <div class="page">
+        <table>
+            <tbody>
+                <tr>
+                    <td colspan="3" class="label" style="font-family:sans-serif;font-weight: bold !important;"><b>TO</b></td>
+<td colspan="3" class="label" style="font-family:sans-serif;font-weight: bold !important;">
+    <b>
+        <apex:outputText rendered="{!Quote.Draft_Quote__c == true}">DRAFT QUOTATION</apex:outputText>
+        <apex:outputText rendered="{!Quote.Draft_Quote__c == false}">QUOTATION</apex:outputText>
+    </b>
+</td>
+
+                </tr>
+                <tr>
+                    <td class="label">Account Name</td><td class="label" style="width:5px">:</td><td class="valuecol2">{!Quote.Account.Name}</td>
+                    <td class="label">Created Date</td><td class="label" style="width:5px">:</td><td class="valuecol2"><apex:outputText value="{0, date, dd/MM/yyyy}"><apex:param value="{!Quote.CreatedDate}" /></apex:outputText></td>
+                </tr>
+                <tr>
+                    <td class="label">Account Number</td><td class="label" style="width:5px">:</td><td class="valuecol2">{!Quote.Account.AccountNumber}</td>
+                    <td class="label">Ref No.</td><td class="label" style="width:5px">:</td><td class="valuecol2">{!Quote.Ref_No__c}</td>
+                </tr>
+                <tr>
+                    <td class="label">Bill To</td><td class="label" style="width:5px">:</td>
+                    <td rowspan="2" valign="top" class="valuecol2">{!Quote.BillingStreet}<br/>{!Quote.BillingCity} {!Quote.BillingState} {!Quote.BillingPostalCode}<br/>{!Quote.BillingCountry}</td>
+                    <td class="label">Version Number</td><td class="label" style="width:5px">:</td><td class="valuecol2">{!Quote.Quote_Version__c }</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="label"> </td>
+                    <td class="label">Sales Person</td><td class="label" style="width:5px">:</td><td class="valuecol2">{!Quote.Opportunity.Sales_Rep__r.Name}</td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding-top:5px" class="label">Customer Ref No</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1" >{!Quote.Customer_Ref_No__c}</td>
+                </tr>
+                <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+                <tr>
+                    <td align="left" class="label">Vessel Name</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Opportunity.Vessel_Name__c}</td>
+                </tr>
+                </apex:outputText>
+                <apex:outputText rendered="{!Quote.ContactId != null}">
+                <tr>
+                    <td align="left" class="label">Name</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Contact.Name}</td>
+                </tr>
+                <tr>
+                    <td align="left" class="label">Mobile</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Contact.Phone}</td>
+                </tr>
+                <tr>
+                    <td align="left" class="label">Fax</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Contact.Fax}</td>
+                </tr>
+                </apex:outputText>
+                <apex:outputText rendered="{!Quote.ContactId == null}">
+                <tr>
+                    <td align="left" class="label">Name</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Contact_Name__c}</td>
+                </tr>
+                <tr>
+                    <td align="left" class="label">Mobile</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Phone}</td>
+                </tr>
+                <tr>
+                    <td align="left" class="label">Fax</td><td class="label" style="width:5px">:</td><td colspan="4" class="valuecol1">{!Quote.Fax}</td>
+                </tr>
+                </apex:outputText>
+            </tbody>
+        </table>
+        <br/>
+        <br/>
+        <tr>
+            <td style="width:240px;font-family:sans-serif;color:#302D2D:font-weight: bold !important;" align="left" class="label"><b>PRICE ENQUIRY:-</b></td>
+        </tr>
+        <tr>
+            <td style="width:240px;" align="left" class="label">{!Quote.Opportunity.Name}</td>
+        </tr>
+        <br/>
+            <div>
+                <span>We thank you for your enquiry and are pleased to offer our quotation below for your consideration:</span>
+            </div>
+        </div>
+        <br/>
+        
+        <table style="-fs-table-paginate: paginate !important;">
+            <tr><td>
+            <table id="products" style="width:100%;padding-bottom:10px; -fs-table-paginate: paginate !important;">
+                <thead>
+                    <tr>
+                        <th><b>No.</b></th>
+                        <th align="left">Description</th>
+                        <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+                            <th>Parts Name (S/S)</th>
+                            <th>Parts No (SS)</th>
+                            <th>Sold in Packs</th>
+                            <th>Delivery </th>
+                        </apex:outputText>
+                        <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName != 'Spare_Parts_Order'}">
+                            <th>UOM</th>
+                        </apex:outputText>
+                        <th>Quantity</th>
+                        <th>Unit Price (RM)</th>
+                       
+                        <th>Total Price (RM)</th>
+                           <th>SST (%)</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                
+              <apex:variable var="rowNum" value="{!0}"/>
+                    <apex:repeat value="{!products}" var="p">
+                        <apex:variable var="rowNum" value="{!rowNum + 1}"/>
+                        <tr style="width:100%;page-break-inside:avoid;">
+                            <apex:outputText rendered="{!(Quote.Opportunity.RecordType.DeveloperName != 'Customised_Engineering_Solution')
+                                                       && (Quote.Opportunity.RecordType.DeveloperName != 'Spare_Parts_Order')}">
+                                <td align="center">{!p.Item_No__c}</td>
+                                <td style="">{!p.Product2.ProductCode} {!p.Product2.Name}
+                                    <div style="font-size: 10px; color: #555555;">
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_1__c != null}">
+                                            <div>{!p.Additional_Description_Line_1__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_2__c != null}">
+                                            <div>{!p.Additional_Description_Line_2__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_3__c != null}">
+                                            <div>{!p.Additional_Description_Line_3__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_4__c != null}">
+                                            <div>{!p.Additional_Description_Line_4__c}</div>
+                                        </apex:outputText>
+                                  <apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_1__c))}">
+  <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_1__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_2__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_2__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_3__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_3__c}
+</div>
+
+</apex:outputPanel>
+
+                                                                 <!--  <apex:outputText rendered="{!p.Detailed_Description__c != null}">
+                                            <div>{!p.Detailed_Description__c}</div>
+                                        </apex:outputText>-->
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Detailed_Description__c))}">
+    <div class="detailed-desc" style="font-size:10px; color:#555;">
+        <apex:outputText value="{!p.Detailed_Description__c}" escape="false"/>
+    </div>
+</apex:outputPanel>
+
+
+
+
+        
+                                                                  
+                                               <apex:outputText rendered="{!NOT(ISBLANK(p.Coupled_Product_Code__c))}">
+            <div>Product Code : {!p.Coupled_Product_Code__c}</div>
+        </apex:outputText>
+                                    </div>
+                                </td>
+                                <td align="center">{!p.UOM__c}</td>
+                            </apex:outputText>
+        
+                            <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+                                <td align="center">{!p.Item_No__c}</td>
+                                <td style="">{!p.Description_Quote__c}
+                                    <div style="font-size: 10px; color: #555555;">
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_1__c != null}">
+                                            <div >{!p.Additional_Description_Line_1__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_2__c != null}">
+                                            <div>{!p.Additional_Description_Line_2__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_3__c != null}">
+                                            <div>{!p.Additional_Description_Line_3__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_4__c != null}">
+                                            <div>{!p.Additional_Description_Line_4__c}</div>
+                                        </apex:outputText>
+                                                        <apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_1__c))}">
+  <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_1__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_2__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_2__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_3__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_3__c}
+</div>
+
+</apex:outputPanel>
+
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Detailed_Description__c))}">
+    <div class="detailed-desc" style="font-size:10px; color:#555;">
+        <apex:outputText value="{!p.Detailed_Description__c}" escape="false"/>
+    </div>
+</apex:outputPanel>
+
+
+
+                                        
+                                                   
+                                                                        
+                                               <apex:outputText rendered="{!NOT(ISBLANK(p.Coupled_Product_Code__c))}">
+         <div>Product Code : {!p.Coupled_Product_Code__c}</div>
+        </apex:outputText>
+                                    </div>
+                                </td>
+                                <td align="left">{!p.Parts_Name_S_S__c}</td>
+                                <td align="center">{!p.Parts_No_S_S__c}</td>
+                                <apex:outputText rendered="{!p.Sold_in_Packs__c == true}"><td align="center">&#10004;</td></apex:outputText>
+                                <apex:outputText rendered="{!p.Sold_in_Packs__c == false}"><td align="center">&times;</td></apex:outputText>
+                                <td align="left">{!p.Delivery__c}</td>
+                            </apex:outputText>
+        
+                            <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Customised_Engineering_Solution'}">
+                                <td align="center">{!rowNum}</td>
+                                <td style="">{!p.Description_Quote_MI__c}
+                                    <div style="font-size: 10px; color: #555555;">
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_1__c != null}">
+                                            <div >{!p.Additional_Description_Line_1__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_2__c != null}">
+                                            <div>{!p.Additional_Description_Line_2__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_3__c != null}">
+                                            <div>{!p.Additional_Description_Line_3__c}</div>
+                                        </apex:outputText>
+                                        <apex:outputText rendered="{!p.Additional_Description_Line_4__c != null}">
+                                            <div>{!p.Additional_Description_Line_4__c}</div>
+                                        </apex:outputText>
+                                  <apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_1__c))}">
+  <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_1__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_2__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_2__c}
+</div>
+
+</apex:outputPanel>
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Additional_Description_Para_3__c))}">
+    <div class="desc" style="white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;">
+    {!p.Additional_Description_Para_3__c}
+</div>
+
+</apex:outputPanel>
+
+
+<apex:outputPanel rendered="{!NOT(ISBLANK(p.Detailed_Description__c))}">
+    <div class="detailed-desc" style="font-size:10px; color:#555;">
+        <apex:outputText value="{!p.Detailed_Description__c}" escape="false"/>
+    </div>
+</apex:outputPanel>
+
+
+
+                                        
+                                               
+                                               <apex:outputText rendered="{!NOT(ISBLANK(p.Coupled_Product_Code__c))}">
+          <div>Product Code : {!p.Coupled_Product_Code__c}</div>
+        </apex:outputText>
+        
+                                    </div>
+                                </td>
+                                <td align="center">{!p.UOM_M_I__c}</td>
+                            </apex:outputText>
+        
+                            <td align="right">{!p.Quantity_Formula__c}</td>
+        
+                            <td align="right"><apex:outputText value="{0,Number,###,###,###,##0.00}"><apex:param value="{!p.UnitPrice}"/></apex:outputText></td>                
+                            
+                            <apex:outputText rendered="{!(Quote.Opportunity.RecordType.DeveloperName != 'Customised_Engineering_Solution') && (Quote.Opportunity.RecordType.DeveloperName != 'Spare_Parts_Order')}">
+                                <td align="right"><apex:outputText value="{0,Number,###,###,###,##0.00}"><apex:param value="{!p.Total_Price2__c}"/></apex:outputText></td>
+                            </apex:outputText>
+                            <apex:outputText rendered="{!(Quote.Opportunity.RecordType.DeveloperName == 'Customised_Engineering_Solution') || (Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order')}">
+                                <td align="right"><apex:outputText value="{0,Number,###,###,###,##0.00}"><apex:param value="{!p.TotalPrice}"/></apex:outputText></td>
+                            </apex:outputText>
+                                 <td align="center">
+            <apex:outputText rendered="{!NOT(ISBLANK(p.Product2.SST__c))}">
+                <apex:outputText value="{0,Number,##0}">
+                    <apex:param value="{!p.Product2.SST__c}"/>
+                </apex:outputText>%
+            </apex:outputText>
+            <apex:outputText rendered="{!ISBLANK(p.Product2.SST__c)}">–</apex:outputText>
+        </td>
+        
+                        </tr>
+                    </apex:repeat>
+                 
+                         
+                     <!--    <tr style="width:100%; page-break-inside:avoid;">
+                        <td style="border-right-style: hidden;">E &amp; O.E.</td>
+                        <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                        <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                        <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                          <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                        <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+                            <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                            <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                            <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                              <td style="border-left-style: hidden; border-right-style: hidden;"></td>
+                        </apex:outputText>
+                   <td align="right" style="border-left-style: hidden;font-family:sans-serif;font-weight: bold !important;">TOTAL</td>
+                        <apex:outputText rendered="{!(Quote.Opportunity.RecordType.DeveloperName != 'Customised_Engineering_Solution') && (Quote.Opportunity.RecordType.DeveloperName != 'Spare_Parts_Order')}">
+                            <td align="right"><apex:outputText value="{0,Number,###,###,###,##0.00}"><apex:param value="{!Quote.TOTAL__c}"/></apex:outputText></td>
+                        </apex:outputText>
+                        <apex:outputText rendered="{!(Quote.Opportunity.RecordType.DeveloperName == 'Customised_Engineering_Solution') || (Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order')}">
+                            <td align="right"><apex:outputText value="{0,Number,###,###,###,##0.00}"><apex:param value="{!Quote.TotalPrice}"/></apex:outputText></td>
+                        </apex:outputText>-->
+  <!-- ================= Footer Row (Vertical Totals) ================= -->
+<!-- ================= Footer Row (Single Row with 2 Columns) ================= -->
+<!-- First Row: Subtotal & SST -->
+<tr style="width:100%; page-break-inside:avoid;">
+    <!-- Blank cells for earlier columns -->
+    
+    <td style="border-left:1px solid #ddd; border-right-style:hidden;"></td>
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+   
+
+    <!-- Extra blanks for Spare Parts Order -->
+    <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+        <td style="border-left-style:hidden; border-right-style:hidden; "></td>
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+      <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    </apex:outputText>
+
+    <!-- Labels column -->
+    <td style="border-left-style:hidden; font-family:sans-serif; font-weight:normal; vertical-align:top;">
+       <b> Subtotal</b><br/>
+      <b> SST &nbsp;@8%</b> 
+    </td>
+
+    <!-- Values column -->
+    <td style="border-left-style:hidden; font-family:sans-serif; font-weight:normal; vertical-align:top;">
+        <!-- Subtotal -->
+        <div style="text-align:right; ">
+            <apex:outputText value="{0,Number,###,###,###,##0.00}">
+                <apex:param value="{!Quote.Subtotal_custom__c}"/>
+            </apex:outputText>
+        </div>
+
+        <!-- SST -->
+        <div style="text-align:right; ">
+            <apex:outputText value="{0,Number,###,###,###,##0.00}">
+                <apex:param value="{!Quote.SST_Amount__c}"/>
+            </apex:outputText>
+        </div>
+        
+    </td>
+       <td style="border-left-style:hidden; border-right:1px solid #ddd;"></td>
+</tr>
+
+<!-- Second Row: E & O.E. & TOTAL -->
+<tr style="width:100%; page-break-inside:avoid;">
+    <!-- E & O.E. label -->
+<td style="border-right-style:hidden; white-space:nowrap;  font-family:sans-serif; font-weight:normal; vertical-align:top;">
+    E &amp; O.E.
+</td>
+
+    <!-- Blank cells for earlier columns -->
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+  
+
+    <!-- Extra blanks for Spare Parts Order -->
+    <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+        <td style="border-left-style:hidden; border-right-style:hidden;"></td>
+    </apex:outputText>
+
+    <!-- Labels column -->
+    <td style="border-left-style:hidden; font-family:sans-serif; font-weight:normal; vertical-align:top;">
+        <b>TOTAL</b>
+    </td>
+
+    <!-- Values column -->
+    <td style="border-left-style:hidden; font-family:sans-serif; font-weight:normal; vertical-align:top;">
+        <div style="text-align:right;">
+            <b>
+                <apex:outputText value="{0,Number,###,###,###,##0.00}">
+                    <apex:param value="{!Quote.Total_With_SST__c}"/>
+                </apex:outputText>
+            </b>
+        </div>
+    </td>
+      <td style="border-left-style:hidden; border-right:1px solid #ddd;"></td>
+</tr>
+
+                </tbody>
+            </table>
+        </td></tr>
+        <!--<tr style="page-break-inside:avoid;"><td>-->
+        <tr><td>
+        <apex:form >
+        <apex:outputPanel rendered="true" >
+        <div style="display:block;padding-top:30px;">
+            <table>
+                <tbody>
+                    <apex:outputText rendered="{!Quote.Opportunity.RecordType.DeveloperName == 'Spare_Parts_Order'}">
+                        <tr>
+                            <td style="width:160px">S/S</td><td style="width:5px">:</td><td>{!Quote.Opportunity.S_S__c}</td>
+                        </tr>
+                    </apex:outputText>
+                    <tr>
+                        <td style="width:160px">Price Validity</td><td style="width:5px">:</td><td>{!Quote.Opportunity.Price_Validity__c}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:160px">Delivery</td><td style="width:5px">:</td><td class="valuecol1">{!Quote.Opportunity.Delivery_Formula__c}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:160px">Payment Method</td><td style="width:5px">:</td><td class="valuecol1">{!Quote.Opportunity.Payment_Method_Formula__c}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:160px">Warranty Period</td><td style="width:5px">:</td><td class="valuecol1">{!Quote.Opportunity.Warranty_Period_Formula__c}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:160px" valign="top">Remarks</td><td style="width:5px">:</td><td class="valuecol1"><apex:outputField value="{!Quote.Description}"/></td>
+                    </tr>
+                </tbody>
+            </table>
+            <br/>
+            <br/>
+        
+            <table>
+                <tbody>
+                    <tr style="page-break-inside:avoid;">
+                        <td valign="top" align="left" style="font-family:sans-serif;width:450px;">
+                            <b>Branch Manager Contact</b><br/>{!Quote.Opportunity.Branch_Manager__r.Name}<br/>{!Quote.Opportunity.Branch_Manager_Contact__c}<br/><br/>
+                            <b>Sales Person Contact</b><br/>{!Quote.Opportunity.Sales_Person_Mobile_No__c}
+                            <br/><br/>This is a computer generated document<br/>
+                            and does not require a signature.
+                        </td>
+                        <td align="left" style="width:530px;font-family:sans-serif;">
+                    <table width="100%" cellpadding="5" cellspacing="0" border="1">
+                            <tr><td>
+                    <b>CONFIRMATION OF ORDER</b><br/>
+                            <i>Cancellation of order will not be accepted without prior consent. Such cancellation may incur cancellation fees and may result in the forfeiture of any deposits previously made.</i>
+                    </td></tr>
+                            <tr><td><b>We accept the above quotation and confirm our order, </b><br/><br/><br/><br/><br/><br/>
+                            _________________________________________<br/>Company Chop/Name &amp; Signature
+                    <br/><br/>Date :
+                    </td></tr>
+                    </table>
+                </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </apex:outputPanel>
+        </apex:form>
+        </td></tr>
+        </table>
+<!-- ================== TERMS & CONDITIONS OF SALE ================== -->
+<div style="font-family:Arial Unicode MS; font-size:10px; margin-top:20px; white-space:pre-wrap; line-height:1.3;">
+
+<h3 style="text-align:left; font-weight:bold; margin-bottom:5px;">GENERAL TERMS &amp; CONDITIONS OF SALE</h3>
+
+<b>1     PASSING OF PROPERTY</b>
+
+1.1 The risk in the goods shall pass to the Buyer upon delivery to the Buyer or its agent or the carrier. Property in the goods shall only pass to the Buyer upon receipt by the Seller of the full 
+purchase price. In the case of payment by cheque, payment shall not be deemed to be received by the Seller until the same has been cleared by bank on which it is drawn. 
+
+1.2 Before full payment of the purchase price of the goods to the Seller, the Buyer shall hold the goods and each of them on fiduciary basis as bailee for the Seller. 
+
+1.3 Notwithstanding that the goods (or any of them) remain the property of the Seller, the Buyer may sell or use the goods in the ordinary course of the Buyer’ business. The Buyer shall act as 
+principal when it sells or deals in the goods. Until property in the goods pass from the Seller all proceeds of sales or otherwise of the goods shall be held in trust for the Seller. 
+
+1.4 The Seller is entitled to recover the purchase price of the goods notwithstanding that property in any of the goods has not passed from the Seller. 
+
+1.5 The Buyer shall not pledge or charge or create any security interest over the goods while they remain the property of the Seller. Without prejudice to the other rights of the Seller, if Buyer 
+does so all sums owing by the Seller in respect of such goods shall forthwith become due and payable. 
+
+1.6 The Buyer hereby irrevocably authorises the Seller to repossess the goods with notice and to enter any premises for the purposes of such repossession in the event that the Buyer fails to 
+make any payment when it is due or commences to be wound up or is placed under Official Management or suffers a Receiver or manager to be appointed or becomes insolvent or commits 
+an act of bankruptcy or in the event that in the sole opinion of the Seller, the payment of any amount in respect of the goods supplied by the Seller is in jeopardy. 
+
+1.7 The Buyer shall be responsible at all times for maintaining the Seller’s goods in a secure location and in good condition. Pending full payment for the goods, the goods shall be stored in such 
+a way that it can be clearly identified as the property of the Seller or it can be identified as such. 
+
+1.8 If the Buyer should:  
+Mix the goods with an(other) object(s) or goods the property in which is vested in the Buyer;  
+Use the goods in any way whatsoever so that the goods become constituent of an(other) object(s);  
+
+The Seller will be given the ownership of this (these) new objects as surety for the full payment of what the Buyer owes the Seller. 
+
+
+<b>2     DELAY IN DELIVERY</b>
+
+The Seller shall not be liable in respect of any delay in production, shipment, transit or delivery arising from any circumstances of any nature whatsoever beyond the control of the Seller or for any 
+loss which the Buyer may suffer thereby. The Buyer shall not be entitled to terminate this contract by reason of such delay in the delivery of any instalment of the goods. 
+
+
+<b>3     TOTAL PREVENTION OF DELIVERY</b>
+
+Should the Seller be prevented from delivering the goods at the time fixed for delivery by reason of war, riots, civil commotion, mutinies, lock-outs, strikes, fire, force majeure or by any acts of 
+interference or prohibitions of Governments or other authorities or other unexpected or exceptional causes occurring anywhere, either at the Seller works or at the port of shipment or delivery or 
+elsewhere, the time of delivery shall be extended until the operation of the causes preventing delivery has ceased, or the contract may at the Seller’s option be annulled, such option may be 
+exercised and notice thereof given to the Buyer in writing at any time during the period-fixed for delivery. 
+
+
+<b>4     PARTIAL PREVENTION OF DELIVERY</b>
+
+Should the Seller be prevented from delivering part of such goods by reason of any of the causes enumerated in the preceding clause, the Seller shall deliver and the Buyer shall take such part of 
+the said goods as the Seller shall be able to deliver at the time fixed for delivery. The Buyer shall pay for the part delivered in proportion to the price as the part delivered bears to the whole of the 
+goods agreed to be sold. 
+
+
+<b>5     DELIVERIES</b>
+
+Dates given for delivery are approximate only. The delivery of each instalment under this contract shall be considered as a separate contract. Default in delivery of any instalment shall not entitle 
+the Buyer to treat the contract as repudiated. Any goods not taken by the Buyer during the continuance of this contract as herein specified may be sold by the Seller for the account of the Buyer. 
+All payments for goods to be delivered in instalments are to be made on due date otherwise the Seller may at their discretion refuse to deliver further instalments until such payment be made. 
+After acceptance of delivery order by the Buyer, the Buyer is deemed to have accepted the goods. 
+
+
+<b>6     CANCELLATION</b>
+
+The Buyer shall not cancel the order without the prior consent of the Seller. Any cancellation order shall be subjected to cancellation charges or forfeiture of deposit paid. 
+
+
+<b>7     CLAIMS</b>
+
+Any claims by the Buyer of whatever nature arising under or in relation to this contract shall be made within SEVEN days of receipt of goods. If Buyer fails to notify the Seller in writing of any claim 
+within the period specified, the Buyer shall be deemed to have waived its right to assert any claim with respect to the goods. 
+
+
+<b>8     IMPORT LICENSE</b>
+
+The Buyer shall be responsible to obtain such licenses or permits. The seller shall not be responsible for the failure or refusal of any proper authority whether before or after arrival of steamer or 
+vessel to issue such import or other licenses or permits as may from time to time be necessary. 
+
+
+<b>9     SELLER RIGHT TO DEMAND CASH BEFORE DELIVERY</b>
+
+The contract is subject to strict adherence by the Buyer to all terms of payments. The Seller has the right to demand cash before delivery notwithstanding any agreement to the contrary. 
+
+
+<b>10   INCREASE IN PRICE</b>
+
+10.1 Should the cost of goods be increased by any circumstances of any kind whatsoever beyond the control of the Seller including (but not by way of limitation) imposition of or increase in 
+Customs duties, GST, taxes, tariffs, levies, variations in rates of exchange, devaluation of any relevant currency or increase in relevant rates of freight or insurance such increase shall be 
+borne by the Buyer. 
+
+10.2 Where by any cause whatsoever beyond the control of the Seller, the Seller shall be called upon to pay any additional freight or incur any other charges and expenses in respect of the 
+carriage of goods covered by this contract such additional freight charges or expenses shall be payable by the Buyer to the Seller in addition to the price quoted. 
+
+
+<b>11   GUARANTEES</b>
+
+No guarantee is given by the Seller in respect of goods unless such guarantee is added as Special Condition hereto. 
+
+
+<b>12   WARRANTIES AND CONDITIONS</b>
+
+The Seller does not warrant the quality, fitness, description or packing of the goods. Nor do they give to the Buyer any other form of warranty whatsoever. All statutory or implied warranties and 
+conditions are expressly hereby waived and excluded. 
+
+
+<b>13   PERISHABLE</b>
+
+If the goods covered by this contract consist of any goods of a perishable nature Seller will use every endeavour to select and ship the goods of the quality specified but shall not be responsible 
+for the condition of the goods on arrival. 
+
+
+<b>14   LIEN</b>
+
+In addition to any right of lien to which the Seller may be by law entitled, the Seller shall be entitled to a general lien on all goods of the Buyer in their possession (although such goods or some or 
+them may have been paid for) for the unpaid price or any other goods sold and delivered to the Buyer by the Seller or any other moneys owing by the Buyer to the Seller upon this or any other 
+contract. 
+
+
+<b>15   SELLER AGENT AND NOT ITSELF LIABLE (DELETE IF SELLER CONTRACT AS PRINCIPAL)</b>
+
+15.1 This Contract is subject to confirmation and acceptance by Manufacturer or Supplier of the goods and is also subject to any conditions contained in the Manufacturer’s contract with the 
+Seller if they vary or are inconsistent with the general conditions herein contained and particularly the right of cancellation and restriction of liability contained in any Manufacturer’s 
+contract. 
+
+15.2 The Seller contract as Agent and are not to be bound under these conditions but notwithstanding this condition or other conditions here appearing the Seller reserve to itself the right to 
+institute any action against the Buyer under the contract of which these conditions form a part as though the Seller were principals should the Seller deems it necessary or expedient so to 
+do. 
+
+15.3 The Buyer shall be entitled to the benefits of but subject to the conditions of sale of the actual Manufacturer or Supplier of the goods including all Manufacturer’s guarantees so far as the 
+latter conditions are not inconsistent with the above conditions. 
+
+
+<b>16   DELIVERY EX WHARF</b>
+
+Where delivery is offered ex wharf, the Buyer must take delivery of the goods ex wharf on arrival and the Seller shall be under no obligation to store. Any deterioration or additional charges or 
+expenses incurred due to non-observance of this clause shall be the responsibility of the Buyer. 
+
+
+<b>17   WAR RISK INSURANCE</b>
+
+War risk insurance if available is additional for the Buyer’s account at the rate in effect at time of shipment. 
+
+
+<b>18   VARIATION</b>
+
+18.1 All previous communication between the Seller or its agents and the Buyer either verbal or written with reference to the subject matter of the Contract are hereby superseded. Save as 
+otherwise permitted by these General Conditions, any variation or modification must be in writing and be signed by or on behalf of the Seller and the Buyer. 
+
+18.2 This Contract shall constitute the sole contract between the Seller and the Buyer and shall not be in any manner controlled or affected by any other contract or any previous course of 
+dealings between the aforesaid parties in respect of goods of a like description or otherwise whatsoever. 
+
+18.3 The General Terms &amp; Conditions enumerated above are subject to the Special Terms and Conditions set out overleaf, and where the General Terms and Conditions are inconsistent with or 
+contradict the said Special Terms and Conditions the latter shall prevail. 
+
+<b>General Terms &amp; Conditions of Sale ("Terms &amp; Conditions")</b>
+
+</div>
+<!-- =============================================================== -->
+
+
+
+        <div class="footer">
+            <div >Page <span class="pagenumber"/> of <span class="pagecount"/></div>
+        </div>
+           
+        </body>
+        </apex:page>

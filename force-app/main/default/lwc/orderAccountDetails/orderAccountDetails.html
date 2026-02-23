@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Enquirie Linked Account">
+        <div class="slds-m-around_medium">
+
+            <template if:true={childAccountId}>
+                <a href="javascript:void(0);" 
+                   onclick={navigateToAccount}
+                   class="slds-text-link slds-text-heading_small">
+                    {childAccountName}
+                </a>
+            </template>
+
+            <template if:false={childAccountId}>
+                <p>No child account found</p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

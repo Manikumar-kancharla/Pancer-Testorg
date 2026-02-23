@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Next_Run__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF (TEXT(Status__c) = &apos;Sleeping&apos;, Last_Run__c + Sleep_Duration__c / 1440, IF (TEXT(Status__c) = &apos;Waiting&apos;, Last_Run__c + Frequency__c / 1440, IF (TEXT(Status__c) = &apos;Running&apos;, NULL, First_Run__c)))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>The date/time that the job will run on or after.
+Auto-calculated based on Last Run + Frequency if status = Waiting. Or Last Run + Sleep Duration if status is Sleeping.</inlineHelpText>
+    <label>Next Run</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

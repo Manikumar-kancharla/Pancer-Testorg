@@ -1,0 +1,187 @@
+<aura:component
+        implements="force:lightningQuickAction,force:hasRecordId,lightning:actionOverride"
+        controller="CreateQuoteController">
+
+    <!-- ================= ATTRIBUTES ================= -->
+    <aura:attribute name="showSpinner" type="Boolean" default="false"/>
+    <aura:attribute name="opp" type="Object"/>
+    <aura:attribute name="quoteId" type="String"/>
+    <aura:attribute name="contactId" type="String"/>
+    <aura:attribute name="expirationDate" type="Date"/>
+    <aura:attribute name="simpleRecord" type="Object"/>
+    <aura:attribute name="recordError" type="String"/>
+    <aura:attribute name="selectedContact" type="List"/>
+    <aura:attribute name="selectedOptions" type="Map" default="{}"/>
+    <aura:attribute name="isDraftMode" type="Boolean" default="true"/>
+<aura:attribute name="isCashAccount" type="Boolean" default="false"/>
+
+    <!-- NEW -->
+    <aura:attribute name="Customer_Account_Type__c" type="String"/>
+
+    <!-- ================= INIT ================= -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <aura:if isTrue="{!v.showSpinner}">
+        <lightning:spinner alternativeText="Loading" size="large"/>
+    </aura:if>
+
+    <!-- ================= OPPORTUNITY DATA ================= -->
+    <force:recordData aura:id="recordEditor"
+                      recordId="{!v.recordId}"
+                      fields="AccountId,
+                              Price_Validity__c,
+                              Price_Validity_Other__c,
+                              Delivery__c,
+                              Delivery_Other__c,
+                              Sold_To_Contact_ID__c"
+                      targetFields="{!v.simpleRecord}"
+                      targetError="{!v.recordError}"
+                      mode="VIEW"/>
+
+    <!-- ================= QUOTE FORM ================= -->
+    <lightning:recordEditForm objectApiName="Quote"
+                              onsubmit="{!c.createQuoteAction}">
+
+        <!-- CONTACT -->
+        <lightning:layout>
+            <lightning:layoutItem size="6">
+            <!--
+                <aura:if isTrue="{!v.simpleRecord.Sold_To_Contact_ID__c != null}">
+                    <label class="slds-form-element__label">Contact</label>
+                    <c:lookup aura:id="lookupChild"
+                              onsearch="{!c.inputChanged}"
+                              onselectionchange="{!c.handleSelectionChange}"
+                              placeholder="Search Contact..."
+                              selection="{!v.selectedContact}"/>
+                    <aura:set attribute="else">
+                        <lightning:inputField fieldName="Contact_Name__c"/>
+                        <lightning:inputField fieldName="Phone"/>
+                        <lightning:inputField fieldName="Fax"/>
+                    </aura:set>
+                </aura:if>
+          -->
+                <aura:if isTrue="{!v.simpleRecord.Sold_To_Contact_ID__c != null}">
+    <label class="slds-form-element__label">Contact</label>
+    <c:lookup aura:id="lookupChild"
+              onsearch="{!c.inputChanged}"
+              onselectionchange="{!c.handleSelectionChange}"
+              placeholder="Search Contact..."
+              selection="{!v.selectedContact}"/>
+    
+    <aura:set attribute="else">
+
+        <!-- CASH ACCOUNT -->
+        <aura:if isTrue="{!v.isCashAccount}">
+            <lightning:input
+                label="Contact Name"
+                value="{!v.opp.Bill_To_Cash_Customer__c}"
+                />
+
+            <aura:set attribute="else">
+                <!-- CREDIT ACCOUNT -->
+                <lightning:inputField fieldName="Contact_Name__c"/>
+            </aura:set>
+        </aura:if>
+
+        <lightning:inputField fieldName="Phone"/>
+        <lightning:inputField fieldName="Fax"/>
+
+    </aura:set>
+</aura:if>
+
+            
+            </lightning:layoutItem>
+        </lightning:layout>
+
+        <!-- CUSTOMER REF -->
+        <lightning:layout>
+            <lightning:layoutItem size="6">
+                <lightning:inputField fieldName="Customer_Ref_No__c"/>
+            </lightning:layoutItem>
+        </lightning:layout>
+
+        <!-- ================= BILLING ADDRESS ================= -->
+
+        <!-- CREDIT ACCOUNT -->
+        <aura:if isTrue="{!v.Customer_Account_Type__c == 'Credit'}">
+            <div style="max-width:400px">
+                <lightning:inputField fieldName="BillingStreet"
+                                      value="{!v.opp.Bill_To_Address__r.Street__c}"/>
+                <lightning:inputField fieldName="BillingPostalCode"
+                                      value="{!v.opp.Bill_To_Address__r.Postal_Code__c}"/>
+                <lightning:layout>
+                    <lightning:layoutItem size="7">
+                        <lightning:inputField fieldName="BillingCity"
+                                              value="{!v.opp.Bill_To_Address__r.City__c}"/>
+                    </lightning:layoutItem>
+                    <lightning:layoutItem size="5">
+                        <lightning:inputField fieldName="BillingState"
+                                              value="{!v.opp.Bill_To_Address__r.State__c}"/>
+                    </lightning:layoutItem>
+                </lightning:layout>
+                <lightning:inputField fieldName="BillingCountry"
+                                      value="{!v.opp.Bill_To_Address__r.Country__c}"/>
+            </div>
+
+            <!-- CASH ACCOUNT -->
+            <aura:set attribute="else">
+                <div style="max-width:400px">
+                    <lightning:inputField fieldName="BillingStreet"
+                                          value="{!v.opp.Bill_To_Address_1__c}"/>
+                    <lightning:inputField fieldName="BillingPostalCode"
+                                          value="{!v.opp.Bill_To_Address_2__c}"/>
+                    <lightning:layout>
+                        <lightning:layoutItem size="7">
+                            <lightning:inputField fieldName="BillingCity"
+                                                  value="{!v.opp.Bill_To_Address_3__c}"/>
+                        </lightning:layoutItem>
+                        <lightning:layoutItem size="5">
+                            <lightning:inputField fieldName="BillingState"
+                                                  value="{!v.opp.Bill_To_Address_4__c}"/>
+                        </lightning:layoutItem>
+                    </lightning:layout>
+                             <lightning:inputField fieldName="BillingCountry"
+                                      value="{!v.opp.Bill_To_Address__r.Country__c}"/>
+                </div>
+            </aura:set>
+        </aura:if>
+
+        <!-- DESCRIPTION -->
+        <lightning:layout>
+            <lightning:layoutItem size="12">
+                <lightning:inputField fieldName="Description"/>
+            </lightning:layoutItem>
+        </lightning:layout>
+
+        <!-- DISPLAY OPTIONS -->
+        <lightning:card>
+            <lightning:input type="checkbox"
+                             name="Show_Additional_Descriptions__c"
+                             label="Show Additional Descriptions"
+                             onchange="{!c.handleCheckboxChange}"/>
+            <lightning:input type="checkbox"
+                             name="Show_Detailed_Paragraph__c"
+                             label="Show Detailed Paragraph"
+                             onchange="{!c.handleCheckboxChange}"/>
+            <lightning:input type="checkbox"
+                             name="Show_Product_Code__c"
+                             label="Show Product Code"
+                             onchange="{!c.handleCheckboxChange}"/>
+            <lightning:input type="checkbox"
+                             name="Show_Detailed_Description__c"
+                             label="Show Product Description"
+                             onchange="{!c.handleCheckboxChange}"/>
+        </lightning:card>
+
+        <!-- SUBMIT -->
+        <lightning:layout>
+            <lightning:layoutItem size="12" class="slds-align_absolute-center">
+                <lightning:button type="submit"
+                                  variant="brand"
+                                  label="Create Draft Quote"/>
+            </lightning:layoutItem>
+        </lightning:layout>
+
+    </lightning:recordEditForm>
+
+</aura:component>

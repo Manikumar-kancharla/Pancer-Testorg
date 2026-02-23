@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pansar_Product_Layout</fullName>
+    <fields>Name</fields>
+    <fields>Product__c</fields>
+    <fields>Product_Code__c</fields>
+    <fields>Warehouse__c</fields>
+    <fields>List_Price__c</fields>
+    <fields>Dealer_List_Price__c</fields>
+    <label>Pansar Product Layout</label>
+</CompactLayout>

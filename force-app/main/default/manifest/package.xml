@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+ 
+    <!-- ========================= -->
+    <!-- APEX -->
+    <!-- ========================= -->
+    <types>
+        <members>CreateQuoteController</members>
+        <members>QuoteTemplateController</members>
+         <members>QuoteTemplateControllerTest</members>
+        <members>CreateQuoteControllerTest</members>
+        <members>BaseController</members>
+        <members>BaseControllerTest</members>
+        <members>OrderToOracleController</members>
+        <members>OrderToOracleControllerTest </members>
+        <members>OppTerrAssignDefaultLogicFilter</members>
+        <members>OppTerrAssignDefaultLogicFilterTests</members>
+        <name>ApexClass</name>
+    </types>
+ 
+    <types>
+        <members>Opportunity trigger</members>
+        <name>ApexTrigger</name>
+    </types>
+ 
+    <!-- ========================= -->
+    <!-- LIGHTNING -->
+    <!-- ========================= -->
+    <types>
+        <members>OppProducts</members>
+        <members>OrderProducts</members>
+
+        <name>LightningComponentBundle</name>
+    </types>
+ 
+    <types>
+
+        <members>DraftQuote</members>
+        <members>CreateQuote</members>
+        <members>OrderToOracle</members>
+        <name>AuraDefinitionBundle</name>
+    </types>
+ 
+    <!-- ========================= -->
+    <!-- OBJECTS & FIELDS -->
+    <!-- ========================= -->
+    <types>
+       <members>Quote</members>
+       <members>Product2</members>
+        <name>CustomObject</name>
+    </types>
+ 
+    <types>
+        <members>SST__c</members>
+        <members>Tax_Category__c</members>
+        <members>Subtotal_custom__c</members>
+        <members>Total_With_SST__c</members>
+        <members>SST_Amount__c</members>
+        <members>Draft_Quote_c  </members>
+        <members>Detailed_Description__c</members>
+        <members>productcode__c</members>
+     
+        <members>Coupled_Product_Code__c</members>
+         
+
+        <name>CustomField</name>
+    </types>
+    <!-- QUICK ACTIONS -->
+<types>
+    <members>*</members>
+    <name>QuickAction</name>
+</types>
+ 
+    <!-- ========================= -->
+    <!-- VISUALFORCE -->
+    <!-- ========================= -->
+    <types>
+        <members>standardquotetemplate</members>
+        <name>ApexPage</name>
+    </types>
+ 
+    <types>
+        <members>*</members>
+        <name>ApexComponent</name>
+    </types>
+ 
+    <version>59.0</version>
+ 
+</Package>
